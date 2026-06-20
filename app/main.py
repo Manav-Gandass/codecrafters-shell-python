@@ -69,6 +69,44 @@ def main():
         except EOFError:
             break
 
+        if "|" in command:
+            try:
+                left_command, right_command = command.split("|", 1)
+
+                left_parts = shlex.split(left_command.strip(), posix=True)
+                right_parts = shlex.split(right_command.strip(), posix=True)
+
+                if not left_parts or not right_parts:
+                    continue
+
+                left_path = find_executable(left_parts[0])
+                right_path = find_executable(right_parts[0])
+
+                if not left_path or not right_path:
+                    continue
+
+                first = subprocess.Popen(
+                    left_parts,
+                    executable=left_path,
+                    stdout=subprocess.PIPE
+                )
+
+                second = subprocess.Popen(
+                    right_parts,
+                    executable=right_path,
+                    stdin=first.stdout
+                )
+
+                first.stdout.close()
+
+                second.wait()
+                first.wait()
+
+            except ValueError:
+                pass
+
+            continue
+
         try:
             parts = shlex.split(command, posix=True)
         except ValueError:
