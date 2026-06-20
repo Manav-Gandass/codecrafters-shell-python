@@ -130,6 +130,7 @@ def main():
 
         elif parts[0] == "jobs":
             total_jobs = len(jobs)
+            completed_jobs = []
 
             for index, job in enumerate(jobs):
                 if index == total_jobs - 1:
@@ -139,9 +140,23 @@ def main():
                 else:
                     marker = " "
 
-                print(
-                    f"[{job['job_number']}]{marker}  {'Running':<24}{job['command']}"
-                )
+                if job["process"].poll() is None:
+                    print(
+                        f"[{job['job_number']}]{marker}  {'Running':<24}{job['command']}"
+                    )
+                else:
+                    command_text = job["command"]
+                    if command_text.endswith(" &"):
+                        command_text = command_text[:-2]
+
+                    print(
+                        f"[{job['job_number']}]{marker}  {'Done':<24}{command_text}"
+                    )
+
+                    completed_jobs.append(job)
+
+            for job in completed_jobs:
+                jobs.remove(job)
 
         elif parts[0] == "type":
             if len(parts) > 1:
