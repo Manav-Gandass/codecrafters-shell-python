@@ -1,5 +1,16 @@
 import sys
 import os
+import subprocess
+
+
+def find_executable(command):
+    for directory in os.environ.get("PATH", "").split(os.pathsep):
+        path = os.path.join(directory, command)
+
+        if os.path.isfile(path) and os.access(path, os.X_OK):
+            return path
+
+    return None
 
 
 def main():
@@ -28,21 +39,20 @@ def main():
             if target in builtins:
                 print(f"{target} is a shell builtin")
             else:
-                found = False
+                path = find_executable(target)
 
-                for directory in os.environ.get("PATH", "").split(os.pathsep):
-                    path = os.path.join(directory, target)
-
-                    if os.path.isfile(path) and os.access(path, os.X_OK):
-                        print(f"{target} is {path}")
-                        found = True
-                        break
-
-                if not found:
+                if path:
+                    print(f"{target} is {path}")
+                else:
                     print(f"{target}: not found")
 
         else:
-            print(f"{command}: command not found")
+            path = find_executable(parts[0])
+
+            if path:
+                subprocess.run([path] + parts[1:])
+            else:
+                print(f"{command}: command not found")
 
 
 if __name__ == "__main__":
