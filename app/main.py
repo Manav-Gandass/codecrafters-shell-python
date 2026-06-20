@@ -18,6 +18,7 @@ def main():
     builtins = ["echo", "exit", "type", "pwd", "cd", "jobs"]
 
     job_number = 1
+    jobs = []
 
     while True:
         sys.stdout.write("$ ")
@@ -128,7 +129,10 @@ def main():
                         print(msg)
 
         elif parts[0] == "jobs":
-            pass
+            for job in jobs:
+                print(
+                    f"[{job['job_number']}]+  {'Running':<24}{job['command']}"
+                )
 
         elif parts[0] == "type":
             if len(parts) > 1:
@@ -162,6 +166,14 @@ def main():
                     )
 
                     print(f"[{job_number}] {process.pid}")
+
+                    jobs.append({
+                        "job_number": job_number,
+                        "pid": process.pid,
+                        "command": command,
+                        "process": process
+                    })
+
                     job_number += 1
 
                 else:
