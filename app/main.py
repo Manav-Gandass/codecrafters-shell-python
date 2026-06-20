@@ -34,14 +34,46 @@ def main():
         if not parts:
             continue
 
-        if parts[0] == "exit" and (len(parts) == 1 or (len(parts) == 2 and parts[1] == "0")):
+        redirect_file = None
+
+        if ">" in parts:
+            idx = parts.index(">")
+            redirect_file = parts[idx + 1]
+            parts = parts[:idx]
+
+        elif "1>" in parts:
+            idx = parts.index("1>")
+            redirect_file = parts[idx + 1]
+            parts = parts[:idx]
+
+        if not parts:
+            continue
+
+        if parts[0] == "exit" and (
+            len(parts) == 1 or (len(parts) == 2 and parts[1] == "0")
+        ):
             break
 
+        output = None
+
+        if redirect_file:
+            output = open(redirect_file, "w")
+
         if parts[0] == "echo":
-            print(" ".join(parts[1:]))
+            text = " ".join(parts[1:])
+
+            if output:
+                print(text, file=output)
+            else:
+                print(text)
 
         elif parts[0] == "pwd":
-            print(os.getcwd())
+            text = os.getcwd()
+
+            if output:
+                print(text, file=output)
+            else:
+                print(text)
 
         elif parts[0] == "cd":
             if len(parts) > 1:
@@ -60,22 +92,39 @@ def main():
                 target = parts[1]
 
                 if target in builtins:
-                    print(f"{target} is a shell builtin")
+                    text = f"{target} is a shell builtin"
                 else:
                     path = find_executable(target)
 
                     if path:
-                        print(f"{target} is {path}")
+                        text = f"{target} is {path}"
                     else:
-                        print(f"{target}: not found")
+                        text = f"{target}: not found"
+
+                if output:
+                    print(text, file=output)
+                else:
+                    print(text)
 
         else:
             path = find_executable(parts[0])
 
             if path:
-                subprocess.run(parts, executable=path)
+                subprocess.run(
+                    parts,
+                    executable=path,
+                    stdout=output
+                )
             else:
-                print(f"{parts[0]}: command not found")
+                message = f"{parts[0]}: command not found"
+
+                if output:
+                    print(message, file=output)
+                else:
+                    print(message)
+
+        if output:
+            output.close()
 
 
 if __name__ == "__main__":
