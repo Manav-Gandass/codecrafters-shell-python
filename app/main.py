@@ -129,9 +129,18 @@ def main():
                         print(msg)
 
         elif parts[0] == "jobs":
-            for job in jobs:
+            total_jobs = len(jobs)
+
+            for index, job in enumerate(jobs):
+                if index == total_jobs - 1:
+                    marker = "+"
+                elif index == total_jobs - 2:
+                    marker = "-"
+                else:
+                    marker = " "
+
                 print(
-                    f"[{job['job_number']}]+  {'Running':<24}{job['command']}"
+                    f"[{job['job_number']}]{marker}  {'Running':<24}{job['command']}"
                 )
 
         elif parts[0] == "type":
