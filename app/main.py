@@ -14,6 +14,37 @@ def find_executable(command):
     return None
 
 
+def get_marker(index, total_jobs):
+    if index == total_jobs - 1:
+        return "+"
+    elif index == total_jobs - 2:
+        return "-"
+    else:
+        return " "
+
+
+def reap_jobs(jobs):
+    total_jobs = len(jobs)
+    completed_jobs = []
+
+    for index, job in enumerate(jobs):
+        if job["process"].poll() is not None:
+            marker = get_marker(index, total_jobs)
+
+            command_text = job["command"]
+            if command_text.endswith(" &"):
+                command_text = command_text[:-2]
+
+            print(
+                f"[{job['job_number']}]{marker}  {'Done':<24}{command_text}"
+            )
+
+            completed_jobs.append(job)
+
+    for job in completed_jobs:
+        jobs.remove(job)
+
+
 def main():
     builtins = ["echo", "exit", "type", "pwd", "cd", "jobs"]
 
@@ -21,6 +52,8 @@ def main():
     jobs = []
 
     while True:
+        reap_jobs(jobs)
+
         sys.stdout.write("$ ")
         sys.stdout.flush()
 
@@ -130,34 +163,13 @@ def main():
 
         elif parts[0] == "jobs":
             total_jobs = len(jobs)
-            completed_jobs = []
 
             for index, job in enumerate(jobs):
-                if index == total_jobs - 1:
-                    marker = "+"
-                elif index == total_jobs - 2:
-                    marker = "-"
-                else:
-                    marker = " "
+                marker = get_marker(index, total_jobs)
 
-                if job["process"].poll() is None:
-                    print(
-                        f"[{job['job_number']}]{marker}  {'Running':<24}{job['command']}"
-                    )
-                else:
-                    command_text = job["command"]
-
-                    if command_text.endswith(" &"):
-                        command_text = command_text[:-2]
-
-                    print(
-                        f"[{job['job_number']}]{marker}  {'Done':<24}{command_text}"
-                    )
-
-                    completed_jobs.append(job)
-
-            for job in completed_jobs:
-                jobs.remove(job)
+                print(
+                    f"[{job['job_number']}]{marker}  {'Running':<24}{job['command']}"
+                )
 
         elif parts[0] == "type":
             if len(parts) > 1:
