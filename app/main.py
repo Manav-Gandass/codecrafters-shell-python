@@ -98,70 +98,54 @@ def main():
 
         if "|" in command:
             try:
-                left_command, right_command = command.split("|", 1)
+                pipeline_commands = []
 
-                left_parts = shlex.split(left_command.strip(), posix=True)
-                right_parts = shlex.split(right_command.strip(), posix=True)
+                for segment in command.split("|"):
+                    parts = shlex.split(segment.strip(), posix=True)
 
-                if not left_parts or not right_parts:
+                    if not parts:
+                        pipeline_commands = []
+                        break
+
+                    pipeline_commands.append(parts)
+
+                if not pipeline_commands:
                     continue
 
-                left_builtin = left_parts[0] in builtins
-                right_builtin = right_parts[0] in builtins
+                processes = []
+                previous_stdout = None
 
-                if left_builtin:
-                    left_output = builtin_output(left_parts, builtins)
+                for index, cmd_parts in enumerate(pipeline_commands):
+                    path = find_executable(cmd_parts[0])
 
-                    if right_builtin:
-                        output = builtin_output(right_parts, builtins)
-                        sys.stdout.write(output)
+                    if not path:
+                        processes = []
+                        break
+
+                    stdin_stream = previous_stdout
+
+                    if index == len(pipeline_commands) - 1:
+                        process = subprocess.Popen(
+                            cmd_parts,
+                            executable=path,
+                            stdin=stdin_stream
+                        )
                     else:
-                        right_path = find_executable(right_parts[0])
-
-                        if right_path:
-                            process = subprocess.run(
-                                right_parts,
-                                executable=right_path,
-                                input=left_output,
-                                text=True
-                            )
-
-                else:
-                    left_path = find_executable(left_parts[0])
-
-                    if not left_path:
-                        continue
-
-                    first = subprocess.Popen(
-                        left_parts,
-                        executable=left_path,
-                        stdout=subprocess.PIPE,
-                        text=True
-                    )
-
-                    if right_builtin:
-                        first.communicate()
-
-                        output = builtin_output(right_parts, builtins)
-                        sys.stdout.write(output)
-
-                    else:
-                        right_path = find_executable(right_parts[0])
-
-                        if not right_path:
-                            first.wait()
-                            continue
-
-                        second = subprocess.Popen(
-                            right_parts,
-                            executable=right_path,
-                            stdin=first.stdout
+                        process = subprocess.Popen(
+                            cmd_parts,
+                            executable=path,
+                            stdin=stdin_stream,
+                            stdout=subprocess.PIPE
                         )
 
-                        first.stdout.close()
+                    if previous_stdout is not None:
+                        previous_stdout.close()
 
-                        second.wait()
-                        first.wait()
+                    previous_stdout = process.stdout
+                    processes.append(process)
+
+                for process in processes:
+                    process.wait()
 
             except ValueError:
                 pass
@@ -360,3 +344,78 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+
+
+    if "|" in command:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        if "|" in command:
+    try:
+        pipeline_commands = []
+
+        for segment in command.split("|"):
+            parts = shlex.split(segment.strip(), posix=True)
+
+            if not parts:
+                pipeline_commands = []
+                break
+
+            pipeline_commands.append(parts)
+
+        if not pipeline_commands:
+            continue
+
+        processes = []
+        previous_stdout = None
+
+        for index, cmd_parts in enumerate(pipeline_commands):
+            path = find_executable(cmd_parts[0])
+
+            if not path:
+                processes = []
+                break
+
+            stdin_stream = previous_stdout
+
+            if index == len(pipeline_commands) - 1:
+                process = subprocess.Popen(
+                    cmd_parts,
+                    executable=path,
+                    stdin=stdin_stream
+                )
+            else:
+                process = subprocess.Popen(
+                    cmd_parts,
+                    executable=path,
+                    stdin=stdin_stream,
+                    stdout=subprocess.PIPE
+                )
+
+            if previous_stdout is not None:
+                previous_stdout.close()
+
+            previous_stdout = process.stdout
+            processes.append(process)
+
+        for process in processes:
+            process.wait()
+
+    except ValueError:
+        pass
+
+    continue
