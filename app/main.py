@@ -8,10 +8,15 @@ def main():
 
         command = input()
 
-        if command == "exit":
+        if command == "exit 0":
             break
 
-        print(f"{command}: command not found")
+        parts = command.split()
+
+        if parts[0] == "echo":
+            print(" ".join(parts[1:]))
+        else:
+            print(f"{command}: command not found")
 
 
 if __name__ == "__main__":
