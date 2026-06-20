@@ -40,10 +40,13 @@ def main():
             if len(parts) > 1:
                 directory = parts[1]
 
+                if directory == "~":
+                    directory = os.path.expanduser("~")
+
                 if os.path.isdir(directory):
                     os.chdir(directory)
                 else:
-                    print(f"cd: {directory}: No such file or directory")
+                    print(f"cd: {parts[1]}: No such file or directory")
 
         elif parts[0] == "type":
             target = parts[1]
