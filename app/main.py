@@ -1,4 +1,5 @@
 import sys
+import os
 
 
 def main():
@@ -22,10 +23,23 @@ def main():
             print(" ".join(parts[1:]))
 
         elif parts[0] == "type":
-            if len(parts) > 1 and parts[1] in builtins:
-                print(f"{parts[1]} is a shell builtin")
-            elif len(parts) > 1:
-                print(f"{parts[1]}: not found")
+            target = parts[1]
+
+            if target in builtins:
+                print(f"{target} is a shell builtin")
+            else:
+                found = False
+
+                for directory in os.environ.get("PATH", "").split(os.pathsep):
+                    path = os.path.join(directory, target)
+
+                    if os.path.isfile(path) and os.access(path, os.X_OK):
+                        print(f"{target} is {path}")
+                        found = True
+                        break
+
+                if not found:
+                    print(f"{target}: not found")
 
         else:
             print(f"{command}: command not found")
