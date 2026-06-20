@@ -50,7 +50,7 @@ def main():
             path = find_executable(parts[0])
 
             if path:
-                subprocess.run([path] + parts[1:])
+                subprocess.run(parts, executable=path)
             else:
                 print(f"{command}: command not found")
 
