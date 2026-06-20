@@ -15,7 +15,7 @@ def find_executable(command):
 
 
 def main():
-    builtins = ["echo", "exit", "type", "pwd", "cd"]
+    builtins = ["echo", "exit", "type", "pwd", "cd", "jobs"]
 
     while True:
         sys.stdout.write("$ ")
@@ -118,6 +118,9 @@ def main():
                         print(msg, file=stderr_handle)
                     else:
                         print(msg)
+
+        elif parts[0] == "jobs":
+            pass
 
         elif parts[0] == "type":
             if len(parts) > 1:
