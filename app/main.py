@@ -116,6 +116,17 @@ def main():
                 previous_stdout = None
 
                 for index, cmd_parts in enumerate(pipeline_commands):
+                    if (
+                        index == len(pipeline_commands) - 1
+                        and cmd_parts[0] in builtins
+                    ):
+                        output = builtin_output(cmd_parts, builtins)
+                        sys.stdout.write(output)
+
+                        if previous_stdout is not None:
+                            previous_stdout.close()
+
+                        break
                     path = find_executable(cmd_parts[0])
 
                     if not path:
@@ -344,3 +355,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+    path = find_executable(cmd_parts[0])
