@@ -146,6 +146,7 @@ def main():
                     )
                 else:
                     command_text = job["command"]
+
                     if command_text.endswith(" &"):
                         command_text = command_text[:-2]
 
