@@ -36,6 +36,7 @@ def main():
 
         stdout_file = None
         stderr_file = None
+        stdout_mode = "w"
 
         i = 0
         filtered = []
@@ -43,10 +44,18 @@ def main():
         while i < len(parts):
             if parts[i] in [">", "1>"]:
                 stdout_file = parts[i + 1]
+                stdout_mode = "w"
                 i += 2
+
+            elif parts[i] in [">>", "1>>"]:
+                stdout_file = parts[i + 1]
+                stdout_mode = "a"
+                i += 2
+
             elif parts[i] == "2>":
                 stderr_file = parts[i + 1]
                 i += 2
+
             else:
                 filtered.append(parts[i])
                 i += 1
@@ -60,7 +69,7 @@ def main():
         stderr_handle = None
 
         if stdout_file:
-            stdout_handle = open(stdout_file, "w")
+            stdout_handle = open(stdout_file, stdout_mode)
 
         if stderr_file:
             stderr_handle = open(stderr_file, "w")
