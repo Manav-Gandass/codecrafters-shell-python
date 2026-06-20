@@ -21,7 +21,10 @@ def main():
         sys.stdout.write("$ ")
         sys.stdout.flush()
 
-        command = input()
+        try:
+            command = input()
+        except EOFError:
+            break
 
         try:
             parts = shlex.split(command, posix=True)
@@ -31,7 +34,7 @@ def main():
         if not parts:
             continue
 
-        if command == "exit" or command == "exit 0":
+        if parts[0] == "exit" and (len(parts) == 1 or (len(parts) == 2 and parts[1] == "0")):
             break
 
         if parts[0] == "echo":
