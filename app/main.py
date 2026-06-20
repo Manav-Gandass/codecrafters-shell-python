@@ -17,6 +17,8 @@ def find_executable(command):
 def main():
     builtins = ["echo", "exit", "type", "pwd", "cd", "jobs"]
 
+    job_number = 1
+
     while True:
         sys.stdout.write("$ ")
         sys.stdout.flush()
@@ -33,6 +35,12 @@ def main():
 
         if not parts:
             continue
+
+        background = False
+
+        if parts[-1] == "&":
+            background = True
+            parts.pop()
 
         stdout_file = None
         stderr_file = None
@@ -145,12 +153,25 @@ def main():
             path = find_executable(parts[0])
 
             if path:
-                subprocess.run(
-                    parts,
-                    executable=path,
-                    stdout=stdout_handle,
-                    stderr=stderr_handle
-                )
+                if background:
+                    process = subprocess.Popen(
+                        parts,
+                        executable=path,
+                        stdout=stdout_handle,
+                        stderr=stderr_handle
+                    )
+
+                    print(f"[{job_number}] {process.pid}")
+                    job_number += 1
+
+                else:
+                    subprocess.run(
+                        parts,
+                        executable=path,
+                        stdout=stdout_handle,
+                        stderr=stderr_handle
+                    )
+
             else:
                 msg = f"{parts[0]}: command not found"
 
