@@ -14,7 +14,7 @@ def find_executable(command):
 
 
 def main():
-    builtins = ["echo", "exit", "type"]
+    builtins = ["echo", "exit", "type", "pwd"]
 
     while True:
         sys.stdout.write("$ ")
@@ -32,6 +32,9 @@ def main():
 
         if parts[0] == "echo":
             print(" ".join(parts[1:]))
+
+        elif parts[0] == "pwd":
+            print(os.getcwd())
 
         elif parts[0] == "type":
             target = parts[1]
