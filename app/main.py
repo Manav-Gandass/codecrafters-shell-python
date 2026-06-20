@@ -53,6 +53,33 @@ def next_job_number(jobs):
     return max(job["job_number"] for job in jobs) + 1
 
 
+def builtin_output(parts, builtins):
+    if not parts:
+        return ""
+
+    if parts[0] == "echo":
+        return " ".join(parts[1:]) + "\n"
+
+    if parts[0] == "pwd":
+        return os.getcwd() + "\n"
+
+    if parts[0] == "type":
+        if len(parts) > 1:
+            target = parts[1]
+
+            if target in builtins:
+                return f"{target} is a shell builtin\n"
+
+            path = find_executable(target)
+
+            if path:
+                return f"{target} is {path}\n"
+
+            return f"{target}: not found\n"
+
+    return ""
+
+
 def main():
     builtins = ["echo", "exit", "type", "pwd", "cd", "jobs"]
 
@@ -79,28 +106,62 @@ def main():
                 if not left_parts or not right_parts:
                     continue
 
-                left_path = find_executable(left_parts[0])
-                right_path = find_executable(right_parts[0])
+                left_builtin = left_parts[0] in builtins
+                right_builtin = right_parts[0] in builtins
 
-                if not left_path or not right_path:
-                    continue
+                if left_builtin:
+                    left_output = builtin_output(left_parts, builtins)
 
-                first = subprocess.Popen(
-                    left_parts,
-                    executable=left_path,
-                    stdout=subprocess.PIPE
-                )
+                    if right_builtin:
+                        output = builtin_output(right_parts, builtins)
+                        sys.stdout.write(output)
+                    else:
+                        right_path = find_executable(right_parts[0])
 
-                second = subprocess.Popen(
-                    right_parts,
-                    executable=right_path,
-                    stdin=first.stdout
-                )
+                        if right_path:
+                            process = subprocess.run(
+                                right_parts,
+                                executable=right_path,
+                                input=left_output,
+                                text=True
+                            )
 
-                first.stdout.close()
+                else:
+                    left_path = find_executable(left_parts[0])
 
-                second.wait()
-                first.wait()
+                    if not left_path:
+                        continue
+
+                    first = subprocess.Popen(
+                        left_parts,
+                        executable=left_path,
+                        stdout=subprocess.PIPE,
+                        text=True
+                    )
+
+                    if right_builtin:
+                        first.communicate()
+
+                        output = builtin_output(right_parts, builtins)
+                        sys.stdout.write(output)
+
+                    else:
+                        right_path = find_executable(right_parts[0])
+
+                        if not right_path:
+                            first.wait()
+                            continue
+
+                        second = subprocess.Popen(
+                            right_parts,
+                            executable=right_path,
+                            stdin=first.stdout
+                        )
+
+                        first.stdout.close()
+
+                        second.wait()
+                        first.wait()
 
             except ValueError:
                 pass
