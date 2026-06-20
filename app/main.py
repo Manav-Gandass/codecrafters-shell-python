@@ -1,5 +1,6 @@
 import sys
 import os
+import shlex
 import subprocess
 
 
@@ -22,13 +23,16 @@ def main():
 
         command = input()
 
-        if command == "exit" or command == "exit 0":
-            break
-
-        parts = command.split()
+        try:
+            parts = shlex.split(command, posix=True)
+        except ValueError:
+            continue
 
         if not parts:
             continue
+
+        if command == "exit" or command == "exit 0":
+            break
 
         if parts[0] == "echo":
             print(" ".join(parts[1:]))
@@ -41,7 +45,7 @@ def main():
                 directory = parts[1]
 
                 if directory == "~":
-                    directory = os.path.expanduser("~")
+                    directory = os.environ.get("HOME", "")
 
                 if os.path.isdir(directory):
                     os.chdir(directory)
@@ -49,17 +53,18 @@ def main():
                     print(f"cd: {parts[1]}: No such file or directory")
 
         elif parts[0] == "type":
-            target = parts[1]
+            if len(parts) > 1:
+                target = parts[1]
 
-            if target in builtins:
-                print(f"{target} is a shell builtin")
-            else:
-                path = find_executable(target)
-
-                if path:
-                    print(f"{target} is {path}")
+                if target in builtins:
+                    print(f"{target} is a shell builtin")
                 else:
-                    print(f"{target}: not found")
+                    path = find_executable(target)
+
+                    if path:
+                        print(f"{target} is {path}")
+                    else:
+                        print(f"{target}: not found")
 
         else:
             path = find_executable(parts[0])
@@ -67,7 +72,7 @@ def main():
             if path:
                 subprocess.run(parts, executable=path)
             else:
-                print(f"{command}: command not found")
+                print(f"{parts[0]}: command not found")
 
 
 if __name__ == "__main__":
