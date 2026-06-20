@@ -46,10 +46,16 @@ def reap_jobs(jobs):
         jobs.remove(job)
 
 
+def next_job_number(jobs):
+    if not jobs:
+        return 1
+
+    return max(job["job_number"] for job in jobs) + 1
+
+
 def main():
     builtins = ["echo", "exit", "type", "pwd", "cd", "jobs"]
 
-    job_number = 1
     jobs = []
 
     while True:
@@ -219,6 +225,8 @@ def main():
                         stderr=stderr_handle
                     )
 
+                    job_number = next_job_number(jobs)
+
                     print(f"[{job_number}] {process.pid}")
 
                     jobs.append({
@@ -227,8 +235,6 @@ def main():
                         "command": command,
                         "process": process
                     })
-
-                    job_number += 1
 
                 else:
                     subprocess.run(
