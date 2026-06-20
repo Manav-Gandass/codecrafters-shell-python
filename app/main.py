@@ -37,6 +37,7 @@ def main():
         stdout_file = None
         stderr_file = None
         stdout_mode = "w"
+        stderr_mode = "w"
 
         i = 0
         filtered = []
@@ -54,6 +55,12 @@ def main():
 
             elif parts[i] == "2>":
                 stderr_file = parts[i + 1]
+                stderr_mode = "w"
+                i += 2
+
+            elif parts[i] == "2>>":
+                stderr_file = parts[i + 1]
+                stderr_mode = "a"
                 i += 2
 
             else:
@@ -72,7 +79,7 @@ def main():
             stdout_handle = open(stdout_file, stdout_mode)
 
         if stderr_file:
-            stderr_handle = open(stderr_file, "w")
+            stderr_handle = open(stderr_file, stderr_mode)
 
         if parts[0] == "exit" and (
             len(parts) == 1 or (len(parts) == 2 and parts[1] == "0")
