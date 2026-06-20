@@ -34,44 +34,55 @@ def main():
         if not parts:
             continue
 
-        redirect_file = None
+        stdout_file = None
+        stderr_file = None
 
-        if ">" in parts:
-            idx = parts.index(">")
-            redirect_file = parts[idx + 1]
-            parts = parts[:idx]
+        i = 0
+        filtered = []
 
-        elif "1>" in parts:
-            idx = parts.index("1>")
-            redirect_file = parts[idx + 1]
-            parts = parts[:idx]
+        while i < len(parts):
+            if parts[i] in [">", "1>"]:
+                stdout_file = parts[i + 1]
+                i += 2
+            elif parts[i] == "2>":
+                stderr_file = parts[i + 1]
+                i += 2
+            else:
+                filtered.append(parts[i])
+                i += 1
+
+        parts = filtered
 
         if not parts:
             continue
+
+        stdout_handle = None
+        stderr_handle = None
+
+        if stdout_file:
+            stdout_handle = open(stdout_file, "w")
+
+        if stderr_file:
+            stderr_handle = open(stderr_file, "w")
 
         if parts[0] == "exit" and (
             len(parts) == 1 or (len(parts) == 2 and parts[1] == "0")
         ):
             break
 
-        output = None
-
-        if redirect_file:
-            output = open(redirect_file, "w")
-
         if parts[0] == "echo":
             text = " ".join(parts[1:])
 
-            if output:
-                print(text, file=output)
+            if stdout_handle:
+                print(text, file=stdout_handle)
             else:
                 print(text)
 
         elif parts[0] == "pwd":
             text = os.getcwd()
 
-            if output:
-                print(text, file=output)
+            if stdout_handle:
+                print(text, file=stdout_handle)
             else:
                 print(text)
 
@@ -85,7 +96,12 @@ def main():
                 if os.path.isdir(directory):
                     os.chdir(directory)
                 else:
-                    print(f"cd: {parts[1]}: No such file or directory")
+                    msg = f"cd: {parts[1]}: No such file or directory"
+
+                    if stderr_handle:
+                        print(msg, file=stderr_handle)
+                    else:
+                        print(msg)
 
         elif parts[0] == "type":
             if len(parts) > 1:
@@ -101,8 +117,8 @@ def main():
                     else:
                         text = f"{target}: not found"
 
-                if output:
-                    print(text, file=output)
+                if stdout_handle:
+                    print(text, file=stdout_handle)
                 else:
                     print(text)
 
@@ -113,18 +129,22 @@ def main():
                 subprocess.run(
                     parts,
                     executable=path,
-                    stdout=output
+                    stdout=stdout_handle,
+                    stderr=stderr_handle
                 )
             else:
-                message = f"{parts[0]}: command not found"
+                msg = f"{parts[0]}: command not found"
 
-                if output:
-                    print(message, file=output)
+                if stderr_handle:
+                    print(msg, file=stderr_handle)
                 else:
-                    print(message)
+                    print(msg)
 
-        if output:
-            output.close()
+        if stdout_handle:
+            stdout_handle.close()
+
+        if stderr_handle:
+            stderr_handle.close()
 
 
 if __name__ == "__main__":
