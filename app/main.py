@@ -14,7 +14,7 @@ def find_executable(command):
 
 
 def main():
-    builtins = ["echo", "exit", "type", "pwd"]
+    builtins = ["echo", "exit", "type", "pwd", "cd"]
 
     while True:
         sys.stdout.write("$ ")
@@ -35,6 +35,15 @@ def main():
 
         elif parts[0] == "pwd":
             print(os.getcwd())
+
+        elif parts[0] == "cd":
+            if len(parts) > 1:
+                directory = parts[1]
+
+                if os.path.isdir(directory):
+                    os.chdir(directory)
+                else:
+                    print(f"cd: {directory}: No such file or directory")
 
         elif parts[0] == "type":
             target = parts[1]
