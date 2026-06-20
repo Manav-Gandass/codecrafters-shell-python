@@ -8,7 +8,7 @@ def main():
 
         command = input()
 
-        if command == "exit 0":
+        if command == "exit":
             break
 
         parts = command.split()
